@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: cryptogram-server
+    runtime: python
+    buildCommand: pip install -r server/requirements.txt
+    startCommand: python server/cryptogram_bot.py
+    envVars:
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: BOT_USERNAME
+        sync: false
+      - key: CREATOR_TELEGRAM_ID
+        sync: false
+      - key: PORT
+        value: "8080"

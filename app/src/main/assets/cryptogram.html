@@ -1,0 +1,1773 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Cryptogram</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     CRYPTOGRAM THEME (полная копия Telegram)
+     ============================================================ */
+  :root {
+    --cg-bg: #0a0a0a;
+    --cg-surface: #1f1f1f;
+    --cg-surface-light: #2b2b2b;
+    --cg-surface-lighter: #383838;
+    --cg-border: #2f2f2f;
+    --cg-text: #ffffff;
+    --cg-text-secondary: #a9a9a9;
+    --cg-text-muted: #6b6b6b;
+    --cg-blue: #0088cc;
+    --cg-blue-dark: #006699;
+    --cg-blue-light: #1a9eff;
+    --cg-green: #4ade80;
+    --cg-red: #ef4444;
+    --cg-yellow: #fbbf24;
+    --cg-purple: #8b5cf6;
+    --cg-pink: #ec4899;
+    --cg-orange: #f59e0b;
+    --cg-radius: 12px;
+    --cg-avatar-size: 48px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--cg-bg);
+    color: var(--cg-text);
+    -webkit-font-smoothing: antialiased;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--cg-border); border-radius: 10px; }
+
+  #app { display: flex; height: 100vh; background: var(--cg-bg); }
+
+  /* ===== SIDEBAR ===== */
+  #sidebar {
+    width: 380px;
+    min-width: 380px;
+    background: var(--cg-surface);
+    border-right: 1px solid var(--cg-border);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    position: relative;
+    z-index: 10;
+  }
+
+  .cg-header {
+    padding: 12px 16px 8px 16px;
+    border-bottom: 1px solid var(--cg-border);
+    background: var(--cg-surface);
+    flex-shrink: 0;
+  }
+
+  .cg-header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .cg-header-title {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, #0088cc, #8b5cf6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+
+  .cg-header-actions { display: flex; gap: 4px; }
+
+  .cg-icon-btn {
+    width: 36px;
+    height: 36px;
+    border: none;
+    background: transparent;
+    color: var(--cg-text-secondary);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s;
+    font-size: 18px;
+  }
+  .cg-icon-btn:hover { background: var(--cg-surface-light); }
+
+  .cg-search { position: relative; }
+  .cg-search input {
+    width: 100%;
+    padding: 8px 12px 8px 36px;
+    background: var(--cg-surface-light);
+    border: none;
+    border-radius: var(--cg-radius);
+    color: var(--cg-text);
+    font-size: 14px;
+    outline: none;
+    transition: background 0.15s;
+  }
+  .cg-search input::placeholder { color: var(--cg-text-muted); }
+  .cg-search input:focus { background: #333; }
+  .cg-search-icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--cg-text-muted);
+    font-size: 16px;
+    pointer-events: none;
+  }
+
+  #chat-list { flex: 1; overflow-y: auto; padding: 4px 0; }
+
+  .chat-item {
+    display: flex;
+    align-items: center;
+    padding: 10px 16px;
+    cursor: pointer;
+    transition: background 0.1s;
+    border-left: 3px solid transparent;
+    gap: 12px;
+  }
+  .chat-item:hover { background: var(--cg-surface-light); }
+  .chat-item.active {
+    background: var(--cg-surface-light);
+    border-left-color: var(--cg-blue);
+  }
+
+  .avatar {
+    width: var(--cg-avatar-size);
+    height: var(--cg-avatar-size);
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 18px;
+    color: #fff;
+    text-transform: uppercase;
+    position: relative;
+  }
+  .avatar-sm { width: 36px; height: 36px; font-size: 14px; }
+  .avatar .online-dot {
+    position: absolute;
+    bottom: 1px;
+    right: 1px;
+    width: 12px;
+    height: 12px;
+    background: var(--cg-green);
+    border-radius: 50%;
+    border: 2px solid var(--cg-surface);
+  }
+  .chat-item .online-dot { width: 10px; height: 10px; }
+
+  .chat-content { flex: 1; min-width: 0; }
+  .chat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .chat-name {
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .chat-time { font-size: 11px; color: var(--cg-text-muted); flex-shrink: 0; }
+  .chat-last {
+    font-size: 13px;
+    color: var(--cg-text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 1px;
+  }
+
+  .badge {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    flex-shrink: 0;
+  }
+  .badge-admin { background: var(--cg-blue); color: #fff; }
+  .badge-creator { background: linear-gradient(135deg, #f59e0b, #ef4444); color: #fff; }
+  .badge-premium { background: linear-gradient(135deg, #8b5cf6, #ec4899); color: #fff; }
+  .badge-banned { background: var(--cg-red); color: #fff; }
+  .badge-unread {
+    background: var(--cg-blue);
+    color: #fff;
+    border-radius: 50%;
+    min-width: 20px;
+    height: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 0 5px;
+    flex-shrink: 0;
+  }
+
+  .bottom-bar {
+    padding: 10px 16px;
+    border-top: 1px solid var(--cg-border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    background: var(--cg-surface);
+  }
+  .bottom-bar .user-info { flex: 1; min-width: 0; }
+  .bottom-bar .user-name { font-weight: 600; font-size: 14px; }
+  .bottom-bar .user-status { font-size: 12px; color: var(--cg-text-secondary); }
+
+  /* ===== MAIN CHAT ===== */
+  #main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: var(--cg-bg);
+    min-width: 0;
+  }
+
+  #chat-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    background: var(--cg-surface);
+    border-bottom: 1px solid var(--cg-border);
+    flex-shrink: 0;
+  }
+  #back-btn {
+    display: none;
+    background: transparent;
+    border: none;
+    color: var(--cg-text-secondary);
+    font-size: 24px;
+    cursor: pointer;
+    padding: 4px 8px;
+  }
+  #chat-header .chat-info { flex: 1; min-width: 0; }
+  #chat-header .chat-name { font-size: 16px; font-weight: 600; }
+  #chat-header .chat-status { font-size: 12px; color: var(--cg-text-muted); }
+  #chat-header .chat-status.online { color: var(--cg-green); }
+  .header-actions-right { display: flex; gap: 4px; }
+
+  #messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .msg-row {
+    max-width: 70%;
+    animation: msgIn 0.2s ease;
+    display: flex;
+    flex-direction: column;
+  }
+  @keyframes msgIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .msg-row.in { align-self: flex-start; }
+  .msg-row.out { align-self: flex-end; }
+  .msg-row.sys { align-self: center; max-width: 80%; }
+
+  .bubble {
+    padding: 8px 12px;
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 1.5;
+    word-break: break-word;
+  }
+  .msg-row.in .bubble {
+    background: var(--cg-surface);
+    border-bottom-left-radius: 4px;
+    color: var(--cg-text);
+  }
+  .msg-row.out .bubble {
+    background: var(--cg-blue);
+    border-bottom-right-radius: 4px;
+    color: #fff;
+  }
+  .msg-row.sys .bubble {
+    background: rgba(0, 136, 204, 0.15);
+    color: var(--cg-text-secondary);
+    font-size: 13px;
+    text-align: center;
+    border-radius: 12px;
+    border: 1px solid rgba(0, 136, 204, 0.2);
+  }
+
+  .msg-time {
+    font-size: 10px;
+    color: var(--cg-text-muted);
+    margin-top: 2px;
+    padding: 0 4px;
+  }
+  .msg-row.out .msg-time { text-align: right; }
+
+  #composer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    background: var(--cg-surface);
+    border-top: 1px solid var(--cg-border);
+    flex-shrink: 0;
+  }
+  #composer input {
+    flex: 1;
+    padding: 10px 14px;
+    background: var(--cg-surface-light);
+    border: none;
+    border-radius: var(--cg-radius);
+    color: var(--cg-text);
+    font-size: 14px;
+    outline: none;
+  }
+  #composer input::placeholder { color: var(--cg-text-muted); }
+  #send-btn {
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: 50%;
+    background: var(--cg-blue);
+    color: #fff;
+    font-size: 18px;
+    cursor: pointer;
+    transition: background 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  #send-btn:hover { background: var(--cg-blue-dark); }
+
+  .composer-actions { display: flex; gap: 4px; align-items: center; }
+  .composer-actions .cg-icon-btn { font-size: 20px; }
+
+  /* ===== ADMIN PANEL ===== */
+  #admin-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  #admin-overlay.open { opacity: 1; pointer-events: auto; }
+
+  #admin-panel {
+    position: fixed;
+    right: 0;
+    top: 0;
+    width: 420px;
+    max-width: 92vw;
+    height: 100vh;
+    background: var(--cg-surface);
+    z-index: 101;
+    transform: translateX(100%);
+    transition: transform 0.25s ease;
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid var(--cg-border);
+  }
+  #admin-panel.open { transform: translateX(0); }
+
+  .admin-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--cg-border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+    background: var(--cg-surface);
+  }
+  .admin-header .title {
+    font-size: 18px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #0088cc, #8b5cf6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .admin-header .close-btn { margin-left: auto; }
+
+  .admin-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--cg-border);
+    background: var(--cg-surface);
+    flex-shrink: 0;
+    overflow-x: auto;
+  }
+  .admin-tab {
+    padding: 6px 14px;
+    border: none;
+    background: transparent;
+    color: var(--cg-text-muted);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .admin-tab:hover { background: var(--cg-surface-light); color: var(--cg-text); }
+  .admin-tab.active { background: var(--cg-blue); color: #fff; }
+
+  .admin-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px;
+  }
+  .admin-panel-content { display: none; }
+  .admin-panel-content.active { display: block; }
+
+  .admin-input {
+    width: 100%;
+    padding: 10px 12px;
+    background: var(--cg-surface-light);
+    border: 1px solid var(--cg-border);
+    border-radius: var(--cg-radius);
+    color: var(--cg-text);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s;
+    margin-bottom: 10px;
+  }
+  .admin-input:focus { border-color: var(--cg-blue); }
+
+  .admin-btn {
+    padding: 10px 16px;
+    border: none;
+    border-radius: var(--cg-radius);
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    width: 100%;
+    margin-bottom: 8px;
+  }
+  .admin-btn.primary { background: var(--cg-blue); color: #fff; }
+  .admin-btn.primary:hover { background: var(--cg-blue-dark); }
+  .admin-btn.premium-btn { background: linear-gradient(135deg, #8b5cf6, #ec4899); color: #fff; }
+  .admin-btn.premium-btn:hover { opacity: 0.9; }
+  .admin-btn.danger { background: var(--cg-red); color: #fff; }
+  .admin-btn.danger:hover { background: #dc2626; }
+  .admin-btn.success { background: var(--cg-green); color: #000; }
+  .admin-btn.success:hover { opacity: 0.9; }
+
+  .admin-user-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--cg-border);
+  }
+  .admin-user-row .info { flex: 1; min-width: 0; }
+  .admin-user-row .name { font-weight: 500; }
+  .admin-user-row .sub { font-size: 12px; color: var(--cg-text-muted); }
+  .admin-user-row .actions { display: flex; gap: 4px; flex-wrap: wrap; }
+  .mini-btn {
+    padding: 2px 8px;
+    border: none;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .mini-btn.give-premium { background: linear-gradient(135deg, #8b5cf6, #ec4899); color: #fff; }
+  .mini-btn.give-premium:hover { opacity: 0.8; }
+  .mini-btn.ban { background: var(--cg-red); color: #fff; }
+  .mini-btn.ban:hover { opacity: 0.8; }
+  .mini-btn.unban { background: var(--cg-green); color: #000; }
+  .mini-btn.unban:hover { opacity: 0.8; }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .stat-card {
+    background: var(--cg-surface-light);
+    border-radius: var(--cg-radius);
+    padding: 12px;
+    text-align: center;
+  }
+  .stat-card .num {
+    font-size: 24px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #0088cc, #8b5cf6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .stat-card .label { font-size: 11px; color: var(--cg-text-muted); margin-top: 2px; }
+
+  /* ===== MENU ===== */
+  #menu-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 50;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  #menu-overlay.open { opacity: 1; pointer-events: auto; }
+
+  #menu-panel {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 320px;
+    max-width: 80vw;
+    height: 100vh;
+    background: var(--cg-surface);
+    z-index: 51;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 16px;
+  }
+  #menu-panel.open { transform: translateX(0); }
+
+  .menu-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    border-radius: var(--cg-radius);
+    cursor: pointer;
+    transition: background 0.15s;
+    color: var(--cg-text);
+    text-decoration: none;
+  }
+  .menu-item:hover { background: var(--cg-surface-light); }
+  .menu-item .icon { font-size: 22px; width: 32px; text-align: center; }
+  .menu-item .label { font-size: 15px; font-weight: 500; }
+  .menu-divider { height: 1px; background: var(--cg-border); margin: 8px 0; }
+
+  .creator-badge {
+    background: linear-gradient(135deg, #f59e0b, #ef4444);
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+
+  /* ===== BOTTOM NAV / PAGES ===== */
+  .bottom-nav {
+    position: fixed;
+    left: 12px; right: 12px; bottom: 10px;
+    height: 68px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3px;
+    padding: 5px;
+    background: rgba(37,32,43,.96);
+    border: 1px solid #38313f;
+    border-radius: 22px;
+    z-index: 40;
+    backdrop-filter: blur(16px);
+    box-shadow: 0 8px 30px rgba(0,0,0,.35);
+  }
+  .nav-btn {
+    border:0; background:transparent; color:var(--cg-text-secondary);
+    border-radius:18px; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:2px; cursor:pointer;
+    font-size:20px;
+  }
+  .nav-btn small { font-size:10px; font-weight:600; }
+  .nav-btn.active { background:rgba(139,92,246,.22); color:#b49aff; }
+
+  #pageView {
+    position:fixed; inset:0; z-index:35; display:none;
+    background:var(--cg-bg); overflow-y:auto; padding-bottom:92px;
+  }
+  #pageView.open { display:block; }
+  .page-header { position:sticky;top:0;z-index:2;padding:16px 18px;
+    background:rgba(31,31,31,.97);border-bottom:1px solid var(--cg-border);
+    display:flex;align-items:center;gap:14px; }
+  .page-header h1 {font-size:22px;}
+  .page-back {border:0;background:transparent;color:#fff;font-size:27px;cursor:pointer;}
+  .page-section {margin:12px 12px 0;background:#211d25;border-radius:20px;overflow:hidden;}
+  .page-section-title {padding:14px 16px 8px;color:#a997cf;font-weight:700;font-size:14px;}
+  .setting-row {display:flex;align-items:center;gap:13px;padding:13px 16px;border-top:1px solid rgba(255,255,255,.035);}
+  .setting-icon {width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:21px;background:#34303a;}
+  .setting-info {flex:1}.setting-title{font-size:16px}.setting-sub{font-size:12px;color:var(--cg-text-muted);margin-top:2px;}
+  .profile-hero {padding:28px 18px 22px;text-align:center;background:linear-gradient(180deg,#2b2632,#19161d);}
+  .profile-avatar{overflow:hidden;position:relative;cursor:pointer;box-shadow:0 8px 28px rgba(0,0,0,.25)}
+  .profile-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+  .avatar.has-photo{background-size:cover!important;background-position:center!important}
+  .nft-username{color:#39a9ff!important;text-shadow:0 0 10px rgba(57,169,255,.28);font-weight:700}
+  .nft-username::before{content:'💎 ';font-size:.85em}
+  .blue-username-badge{display:inline-flex;align-items:center;gap:4px;color:#39a9ff;font-size:11px;font-weight:700;background:rgba(57,169,255,.10);border:1px solid rgba(57,169,255,.25);padding:3px 7px;border-radius:999px}
+  .profile-avatar {width:104px;height:104px;border-radius:50%;margin:0 auto 12px;
+    display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:700;
+    background:linear-gradient(135deg,#6f5bd3,#2d8bcf);color:#fff;}
+  .profile-name{font-size:24px;font-weight:800}.profile-handle{color:#9c8fa5;margin-top:4px}
+  .profile-card {margin:12px;background:#211d25;border-radius:18px;padding:16px;}
+  .profile-line {display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+  .profile-line:last-child{border-bottom:0}.profile-label{color:#8f8795}.profile-value{font-weight:600}
+  .balance-card {margin:12px;padding:18px;border-radius:20px;background:linear-gradient(135deg,#2a2331,#201c25);text-align:center}
+  .balance-number{font-size:30px;font-weight:800;color:#ffc34d}.balance-actions{display:flex;gap:8px;margin-top:14px}
+  .pill-btn {flex:1;border:0;border-radius:13px;padding:11px;background:#7c5bc9;color:#fff;font-weight:700;cursor:pointer}
+  .pill-btn.secondary{background:#37313e}
+  .gift-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px}
+  .gift-card{background:#29232e;border-radius:14px;min-height:145px;padding:9px;text-align:center;position:relative}
+  .gift-art{font-size:55px;padding:12px 0}.gift-name{font-size:11px;color:#eee}
+  .gift-price{margin-top:6px;display:inline-block;padding:4px 8px;border-radius:10px;background:#47372c;color:#ffc34d;font-size:11px;font-weight:700}
+  .ribbon{position:absolute;right:0;top:0;background:#7d6b8e;color:#fff;padding:3px 7px;border-radius:0 12px 0 10px;font-size:9px}
+  .market-note{padding:0 16px 14px;color:#8e8792;font-size:12px;line-height:1.4}
+  .form-input{width:100%;padding:12px;border:1px solid #3c3542;border-radius:12px;background:#29242d;color:#fff;margin:5px 0 10px;outline:none;}
+  .create-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px}
+  .create-card{padding:18px 12px;background:#29242d;border-radius:16px;text-align:center;cursor:pointer}
+  .create-card b{display:block;margin-top:8px}.muted{color:#938b99}
+  .market-tabs{display:flex;gap:7px;padding:12px}.market-tabs button{border:0;padding:9px 13px;border-radius:15px;background:#302a35;color:#aaa;cursor:pointer}.market-tabs button.active{background:#7b5bc6;color:#fff}
+
+
+
+  /* ===== CREATION + COLLECTIBLE GIFTS ===== */
+  .create-popover{position:fixed;right:14px;top:74px;width:min(340px,calc(100vw - 28px));background:#211d25;border:1px solid #3b3442;border-radius:20px;padding:10px;z-index:120;display:none;box-shadow:0 18px 55px rgba(0,0,0,.5)}
+  .create-popover.open{display:block;animation:popIn .16s ease-out}
+  .create-popover-title{font-size:18px;font-weight:800;padding:10px 12px 8px}.create-option{display:flex;align-items:center;gap:12px;padding:13px 12px;border-radius:14px;cursor:pointer}.create-option:hover{background:#302a35}.create-option .ci{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:23px;background:#34303a}.create-option b{display:block}.create-option span{font-size:11px;color:#938b99}
+  .create-form{position:fixed;inset:0;z-index:130;background:rgba(10,8,13,.72);display:none;align-items:flex-end;justify-content:center}.create-form.open{display:flex}.create-sheet{width:min(520px,100%);background:#211d25;border-radius:24px 24px 0 0;padding:18px 16px 28px;box-shadow:0 -18px 60px rgba(0,0,0,.45)}.create-sheet h2{margin:0 0 5px;font-size:22px}.create-sheet .sub{color:#938b99;font-size:13px;margin-bottom:12px}.create-sheet .row-actions{display:flex;gap:8px;margin-top:10px}.create-sheet .row-actions .pill-btn{flex:1}
+  .gift-card.collectible-card{background:linear-gradient(145deg,#31263b,#211d25);border:1px solid rgba(190,160,255,.18);overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+  .gift-card.collectible-card::before{content:'';position:absolute;inset:-45%;background:conic-gradient(from 0deg,transparent 0 35%,rgba(255,255,255,.12),transparent 52% 100%);animation:shine 5s linear infinite;pointer-events:none}.gift-card.collectible-card>*{position:relative;z-index:1}
+  .gift-art.nft-art{filter:drop-shadow(0 0 13px rgba(178,140,255,.45));animation:floatGift 2.8s ease-in-out infinite}.nft-traits{font-size:10px;color:#b9a7d9;line-height:1.35;margin-top:4px}.nft-value{font-size:10px;color:#ffc34d;margin-top:3px}.nft-detail{margin:14px 12px;background:#211d25;border-radius:22px;overflow:hidden;border:1px solid #3b3442}.nft-hero{padding:24px 18px;text-align:center;position:relative;background:radial-gradient(circle at 50% 30%,rgba(168,125,255,.28),transparent 45%),linear-gradient(145deg,#392b46,#211d25);overflow:hidden}.nft-hero::after{content:'✦  ✧  ✦  ✧  ✦';position:absolute;inset:8px 0 auto;color:rgba(255,255,255,.3);font-size:20px;letter-spacing:18px;animation:starsMove 4s linear infinite}.nft-hero .big-art{font-size:110px;position:relative;z-index:1;animation:floatGift 2.5s ease-in-out infinite;filter:drop-shadow(0 0 24px rgba(190,150,255,.5))}.nft-title{font-size:22px;font-weight:800;margin-top:8px}.nft-sub{color:#a99ab5;margin-top:4px}.trait-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#3b3442}.trait{padding:12px;background:#29242f}.trait b{display:block;color:#8f8795;font-size:10px;text-transform:uppercase}.trait span{display:block;margin-top:4px;font-size:14px}.nft-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px}.nft-actions .pill-btn{min-height:46px}.nft-actions .wide{grid-column:1/-1}
+  .status-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:12px;background:rgba(139,92,246,.18);color:#c1a7ff;font-size:12px;font-weight:700;margin-top:7px}.status-art{font-size:20px;vertical-align:middle;filter:drop-shadow(0 0 5px rgba(190,150,255,.6))}
+  @keyframes shine{to{transform:rotate(360deg)}}@keyframes floatGift{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-7px) rotate(1deg)}}@keyframes starsMove{0%{transform:translateX(-10px);opacity:.35}50%{opacity:.9}100%{transform:translateX(10px);opacity:.35}}@keyframes popIn{from{transform:translateY(-5px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+  /* ===== REGISTRATION ===== */
+  .registration-screen{position:fixed;inset:0;z-index:9999;background:#19161d;color:#fff;overflow:auto;display:flex;justify-content:center}
+  .registration-card{width:min(100%,520px);min-height:100vh;padding:24px 24px 34px;display:flex;flex-direction:column;align-items:stretch;position:relative}
+  .registration-back{width:44px;height:44px;border:0;background:transparent;color:#fff;font-size:34px;cursor:pointer;text-align:left}
+  .registration-spacer{height:54px}
+  .registration-icon{width:92px;height:92px;border-radius:28px;background:linear-gradient(135deg,#ef4444,#b91c1c);display:flex;align-items:center;justify-content:center;font-size:50px;transform:rotate(-18deg);margin:0 auto 28px;box-shadow:0 12px 35px rgba(239,68,68,.18)}
+  .registration-card h1{text-align:center;font-size:30px;margin-bottom:10px}
+  .registration-sub{text-align:center;color:#938b99;font-size:17px;line-height:1.45;margin:0 auto 24px;max-width:410px}
+  .country-picker,.phone-field-wrap{width:100%;border:1px solid #51495a;background:#211d25;color:#fff;border-radius:14px;margin-bottom:12px}
+  .country-picker{height:58px;padding:0 18px;display:flex;justify-content:space-between;align-items:center;font-size:18px;cursor:pointer}
+  .phone-field-wrap{padding:8px 16px 10px}
+  .phone-field-wrap label{display:block;color:#a98bd9;font-size:13px;margin-bottom:2px}
+  .phone-field-wrap input,.code-field,.session-field{width:100%;background:transparent;border:0;outline:0;color:#fff;font-size:20px;padding:7px 0}
+  .phone-field-wrap input::placeholder,.code-field::placeholder,.session-field::placeholder{color:#77707f}
+  .reg-step{background:#211d25;border:1px solid #302a35;border-radius:16px;padding:15px;margin-top:8px}
+  .reg-step-title{font-weight:700;font-size:16px;margin-bottom:5px}.reg-step-text{color:#9b939f;font-size:13px;line-height:1.4;margin-bottom:10px}
+  .reg-bot-btn,.reg-next{border:0;cursor:pointer;color:#fff;background:#7c5bc9}
+  .reg-bot-btn{border-radius:12px;padding:12px 16px;font-size:15px;font-weight:600;width:100%}
+  .code-field,.session-field{background:#2a2530;border-radius:12px;padding:13px;margin-top:6px;font-size:17px}.session-field{font-size:14px}
+  .reg-check{display:flex;align-items:center;gap:10px;color:#eee;margin:16px 4px;font-size:15px}.reg-check input{width:20px;height:20px;accent-color:#8b6bd1}
+  .reg-next{align-self:flex-end;width:62px;height:62px;border-radius:50%;font-size:32px;margin-top:4px}
+  .reg-error{min-height:20px;text-align:center;color:#ef6b6b;font-size:13px;margin-top:8px}.reg-note{text-align:center;color:#6f6874;font-size:11px;line-height:1.4;margin-top:10px}
+  @media(max-width:520px){.registration-card{padding-left:20px;padding-right:20px}.registration-spacer{height:30px}}
+  .locked-phone{padding:12px;border:1px solid #3c3542;border-radius:12px;background:#29242d;color:#fff;margin:5px 0 12px}.locked-phone span{display:block;color:#8f8795;font-size:11px;margin-top:4px}.color-input{width:100%;height:44px;padding:3px;border:1px solid #3c3542;border-radius:12px;background:#29242d;margin:6px 0 12px}.gift-card .pill-btn{width:100%;font-size:11px;padding:8px}.gift-card{cursor:pointer}
+  @media (max-width: 768px) {
+    #pageView { z-index: 60; }
+  }
+
+  @media (max-width: 768px) {
+    #sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      transform: translateX(0);
+      transition: transform 0.25s ease;
+      min-width: unset;
+      z-index: 10;
+    }
+    #sidebar.hide { transform: translateX(-100%); }
+    #back-btn { display: block !important; }
+    #main { width: 100%; }
+    .msg-row { max-width: 85%; }
+    .stat-grid { grid-template-columns: 1fr 1fr; }
+    #admin-panel { width: 100%; max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- REGISTRATION / PHONE VERIFICATION -->
+<div id="registrationScreen" class="registration-screen" aria-modal="true">
+  <div class="registration-card">
+    <button class="registration-back" id="regBack" type="button">←</button>
+    <div class="registration-spacer"></div>
+    <div class="registration-icon">✈</div>
+    <h1>Номер телефона</h1>
+    <p class="registration-sub">Получите номер в боте Cryptogram и введите его здесь.</p>
+
+    <button class="country-picker" type="button"><span>🌐 Страна</span><span>›</span></button>
+    <div class="phone-field-wrap">
+      <label for="regPhone">Номер телефона</label>
+      <input id="regPhone" inputmode="tel" autocomplete="tel" placeholder="+7 000 000 00 00">
+    </div>
+
+    <div class="reg-step">
+      <div class="reg-step-title">1. Получите номер и код</div>
+      <div class="reg-step-text">Откройте официального бота Cryptogram, нажмите «Получить номер», затем скопируйте выданный номер и код.</div>
+      <button class="reg-bot-btn" id="openRegBot" type="button">🤖 Получить номер в боте</button>
+    </div>
+
+    <div class="reg-step">
+      <div class="reg-step-title">2. Код подтверждения</div>
+      <div class="reg-step-text">Код придёт вам сообщением от бота.</div>
+      <input id="regCode" class="code-field" inputmode="numeric" maxlength="6" placeholder="Код из 6 цифр">
+      <input id="regSession" class="session-field" maxlength="64" placeholder="Код сессии из бота">
+    </div>
+
+    <label class="reg-check"><input id="regSync" type="checkbox" checked> <span>Синхронизировать контакты</span></label>
+    <button id="completeRegistration" class="reg-next" type="button">→</button>
+    <div id="regError" class="reg-error"></div>
+    <div class="reg-note">Обычный пользователь не сможет изменить назначенный номер после регистрации.</div>
+  </div>
+</div>
+
+<div id="app">
+
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <div class="cg-header">
+      <div class="cg-header-top">
+        <div class="cg-header-title" id="menuToggle">☰ Cryptogram</div>
+        <div class="cg-header-actions">
+          <button class="cg-icon-btn" id="adminToggle" title="Админ-панель">⚙</button>
+          <button class="cg-icon-btn" id="createPlusBtn" title="Создать группу или канал">＋</button>
+        </div>
+      </div>
+      <div class="cg-search">
+        <span class="cg-search-icon">🔍</span>
+        <input id="search" placeholder="Поиск по чатам..." />
+      </div>
+    </div>
+
+    <div id="chat-list"></div>
+
+    <div class="bottom-nav" id="bottomNav">
+      <button class="nav-btn active" data-page="chats"><span>💬</span><small>Чаты</small></button>
+      <button class="nav-btn" data-page="contacts"><span>👤</span><small>Контакты</small></button>
+      <button class="nav-btn" data-page="settings"><span>⚙️</span><small>Настройки</small></button>
+      <button class="nav-btn" data-page="profile"><span>◉</span><small>Профиль</small></button>
+    </div>
+  </div>
+
+  <!-- MAIN CHAT -->
+  <div id="main">
+    <div id="chat-header">
+      <button id="backBtn">←</button>
+      <div class="avatar avatar-sm" id="headerAvatar" style="background: #6b6b6b;">А</div>
+      <div class="chat-info">
+        <div class="chat-name" id="headerName">Анна Волкова</div>
+        <div class="chat-status" id="headerStatus">в сети</div>
+      </div>
+      <div class="header-actions-right">
+        <button class="cg-icon-btn" title="Поиск">🔍</button>
+        <button class="cg-icon-btn" title="Ещё">⋮</button>
+      </div>
+    </div>
+
+    <div id="messages"></div>
+
+    <div id="composer">
+      <div class="composer-actions">
+        <button class="cg-icon-btn" id="voiceBtn" title="Голосовое сообщение">🎤</button>
+        <button class="cg-icon-btn" title="Прикрепить">📎</button>
+      </div>
+      <input id="msgInput" placeholder="Написать сообщение..." />
+      <button id="sendBtn">➤</button>
+    </div>
+  </div>
+
+  <!-- MENU -->
+  <div id="menu-overlay"></div>
+  <div id="menu-panel">
+    <div style="display:flex; align-items:center; gap:10px; margin-bottom:20px; padding-bottom:16px; border-bottom:1px solid var(--cg-border);">
+      <div class="avatar avatar-sm" style="background:linear-gradient(135deg,#f59e0b,#ef4444);">C</div>
+      <div>
+        <div style="font-weight:700; font-size:16px;">Cryptogram</div>
+        <div style="font-size:12px; color:var(--cg-text-muted);">v1.0.0</div>
+      </div>
+    </div>
+
+    <a class="menu-item" id="menuProfile">
+      <span class="icon">👤</span>
+      <span class="label">Мой профиль</span>
+    </a>
+    <div class="menu-divider"></div>
+    <a class="menu-item" id="menuNewChat">
+      <span class="icon">✎</span>
+      <span class="label">Новый чат</span>
+    </a>
+    <a class="menu-item" id="menuContacts">
+      <span class="icon">📇</span>
+      <span class="label">Контакты</span>
+    </a>
+    <a class="menu-item" id="menuCalls">
+      <span class="icon">📞</span>
+      <span class="label">Звонки</span>
+    </a>
+    <a class="menu-item" id="menuSaved">
+      <span class="icon">📌</span>
+      <span class="label">Сохранённое</span>
+    </a>
+    <a class="menu-item" id="menuSettings">
+      <span class="icon">⚙</span>
+      <span class="label">Настройки</span>
+    </a>
+    <div class="menu-divider"></div>
+    <a class="menu-item" id="menuAdmin" style="background:rgba(139,92,246,0.1);">
+      <span class="icon">🛡️</span>
+      <span class="label" style="color:var(--cg-purple);">Админ-панель</span>
+    </a>
+  </div>
+
+
+
+  <div id="createPopover" class="create-popover">
+    <div class="create-popover-title">Создать</div>
+    <div class="create-option" data-create="group"><div class="ci">👥</div><div><b>Новая группа</b><span>Общение с участниками</span></div></div>
+    <div class="create-option" data-create="channel"><div class="ci">📢</div><div><b>Новый канал</b><span>Публикации и подписчики</span></div></div>
+  </div>
+  <div id="createForm" class="create-form">
+    <div class="create-sheet">
+      <h2 id="createFormTitle">Новая группа</h2>
+      <div class="sub" id="createFormSub">Создайте пространство для общения.</div>
+      <input id="createTitle" class="form-input" maxlength="64" placeholder="Название">
+      <input id="createUsername" class="form-input" maxlength="32" placeholder="Username (необязательно)">
+      <input id="createAbout" class="form-input" maxlength="160" placeholder="Описание (необязательно)">
+      <div class="row-actions"><button class="pill-btn secondary" id="createCancel">Отмена</button><button class="pill-btn" id="createConfirm">Создать</button></div>
+    </div>
+  </div>
+
+  <input id="avatarFile" type="file" accept="image/*" style="display:none">
+  <div id="pageView"></div>
+
+  <!-- ADMIN PANEL -->
+  <div id="admin-overlay"></div>
+  <div id="admin-panel">
+    <div class="admin-header">
+      <span style="font-size:24px;">🛡️</span>
+      <span class="title">Cryptogram Admin</span>
+      <button class="cg-icon-btn close-btn" id="adminClose">✕</button>
+    </div>
+
+    <div class="admin-tabs">
+      <button class="admin-tab active" data-tab="overview">📊 Обзор</button>
+      <button class="admin-tab" data-tab="users">👥 Пользователи</button>
+      <button class="admin-tab" data-tab="premium">⭐ Premium</button>
+      <button class="admin-tab" data-tab="nft">🎁 NFT</button>
+      <button class="admin-tab" data-tab="broadcast">📢 Рассылка</button>
+    </div>
+
+    <div class="admin-body">
+      <!-- Overview -->
+      <div class="admin-panel-content active" id="panelOverview">
+        <div class="stat-grid">
+          <div class="stat-card"><div class="num" id="statChats">0</div><div class="label">Чаты</div></div>
+          <div class="stat-card"><div class="num" id="statUsers">0</div><div class="label">Пользователи</div></div>
+          <div class="stat-card"><div class="num" id="statPremium">0</div><div class="label">Premium</div></div>
+        </div>
+        <div style="background: var(--cg-surface-light); border-radius: var(--cg-radius); padding: 14px; margin-bottom: 12px;">
+          <div style="font-size:13px; color: var(--cg-text-muted);">
+            👑 Вы — <strong style="color:var(--cg-yellow);" id="adminCreatorName">Создатель</strong>
+          </div>
+          <div style="font-size:12px; color: var(--cg-text-muted); margin-top:4px;">
+            📱 Ваш номер: <span style="color:var(--cg-yellow); font-weight:700;" id="adminMyPhone">+888 888 88 88</span>
+          </div>
+          <div style="font-size:12px; color: var(--cg-text-muted); margin-top:2px;">
+            ⭐ Premium: <span style="color:var(--cg-purple);">активен (выдан создателем)</span>
+          </div>
+        </div>
+        <button class="admin-btn primary" id="adminRefresh">🔄 Обновить</button>
+      </div>
+
+      <!-- Users -->
+      <div class="admin-panel-content" id="panelUsers">
+        <div id="adminUserList"></div>
+      </div>
+
+      <!-- Premium (только для создателя!) -->
+      <div class="admin-panel-content" id="panelPremium">
+        <div style="margin-bottom:12px; background: rgba(139,92,246,0.1); border-radius: var(--cg-radius); padding: 14px; border: 1px solid rgba(139,92,246,0.2);">
+          <div style="font-size:14px; font-weight:600; color:var(--cg-purple);">⭐ Cryptogram Premium</div>
+          <p style="font-size:13px; color: var(--cg-text-muted); margin-top:4px;">
+            <strong style="color:var(--cg-red);">❌ Premium НЕЛЬЗЯ КУПИТЬ!</strong><br>
+            Только создатель может выдавать Premium пользователям.
+          </p>
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <span class="admin-input" style="display:block; font-size:12px; color:var(--cg-text-muted); background:var(--cg-surface-lighter); border-radius:var(--cg-radius); padding:8px 12px;">
+            👑 Выдаёт: <strong style="color:var(--cg-yellow);">Создатель (+888 888 88 88)</strong>
+          </span>
+          <select class="admin-input" id="premiumUserSelect"></select>
+          <button class="admin-btn premium-btn" id="givePremiumBtn">⭐ Выдать Premium</button>
+          <button class="admin-btn danger" id="removePremiumBtn" style="margin-top:4px;">❌ Забрать Premium</button>
+        </div>
+
+        <div style="margin-top:16px;">
+          <span style="font-size:12px; font-weight:600; color:var(--cg-text-muted); display:block; margin-bottom:8px;">💎 Премиум-эмодзи (только для Premium):</span>
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:8px;">
+            <div style="background:var(--cg-surface-light); border-radius:8px; padding:8px; text-align:center; font-size:20px;">✨</div>
+            <div style="background:var(--cg-surface-light); border-radius:8px; padding:8px; text-align:center; font-size:20px;">🌟</div>
+            <div style="background:var(--cg-surface-light); border-radius:8px; padding:8px; text-align:center; font-size:20px;">💎</div>
+            <div style="background:var(--cg-surface-light); border-radius:8px; padding:8px; text-align:center; font-size:20px;">🦄</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NFT -->
+      <div class="admin-panel-content" id="panelNft">
+        <div style="margin-bottom:12px; background:rgba(245,158,11,.08); border-radius:var(--cg-radius); padding:14px;">
+          <div style="font-size:14px;font-weight:700;color:var(--cg-yellow);">🎁 Выдача NFT / подарков</div>
+          <p style="font-size:12px;color:var(--cg-text-muted);margin-top:4px;">Только создатель может выдавать коллекционные подарки в этой демо-версии.</p>
+        </div>
+        <select class="admin-input" id="nftGiftSelect"></select>
+        <button class="admin-btn premium-btn" id="giveNftBtn">🎁 Выдать себе NFT</button>
+        <button class="admin-btn primary" id="giveStarsBtn">⭐ +500 звёзд</button>
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--cg-border);">
+          <div style="font-size:14px;font-weight:700;color:#39a9ff;margin-bottom:5px;">💎 Синие NFT-юзернеймы</div>
+          <div style="font-size:12px;color:var(--cg-text-muted);margin-bottom:8px;">Только создатель может выдавать collectible/NFT username от 4 букв.</div>
+          <input class="admin-input" id="nftUsernameInput" maxlength="32" placeholder="например: baty">
+          <select class="admin-input" id="nftUsernameRecipient"></select>
+          <button class="admin-btn" id="giveNftUsernameBtn" style="border-color:rgba(57,169,255,.35);color:#39a9ff;">💎 Выдать синий username</button>
+        </div>
+      </div>
+
+      <!-- Broadcast -->
+      <div class="admin-panel-content" id="panelBroadcast">
+        <div style="margin-bottom:12px;">
+          <span style="font-size:12px; font-weight:600; color:var(--cg-text-muted); display:block; margin-bottom:4px;">📢 Рассылка от Cryptogram Team</span>
+          <textarea class="admin-input" id="broadcastText" placeholder="Сообщение для всех..." rows="4"></textarea>
+          <button class="admin-btn primary" id="broadcastSend">📨 Отправить рассылку</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ============================================================
+// REGISTRATION / BOT VERIFICATION
+// ============================================================
+// Set this to your deployed Cryptogram bot API. The app never contains a bot token.
+const CRYPTOGRAM_API_BASE = localStorage.getItem('cryptogram_api_base') || 'https://YOUR-CRYPTOGRAM-SERVER';
+const CRYPTOGRAM_BOT_URL = localStorage.getItem('cryptogram_bot_url') || 'https://t.me/CryptogramRegisterBot';
+let cryptogramWs = null;
+function apiReady(){ return !!CRYPTOGRAM_API_BASE && !CRYPTOGRAM_API_BASE.includes('YOUR-CRYPTOGRAM-SERVER'); }
+function apiHeaders(){ const t=localStorage.getItem('cryptogram_auth_token'); return t ? {'Authorization':'Bearer '+t} : {}; }
+async function apiFetch(path, options={}){
+  if(!apiReady()) throw new Error('Сервер Cryptogram ещё не настроен.');
+  const headers=Object.assign({'Content-Type':'application/json'},apiHeaders(),options.headers||{});
+  const res=await fetch(CRYPTOGRAM_API_BASE.replace(/\/$/,'')+path,Object.assign({},options,{headers}));
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok) throw new Error(data.detail||data.error||'Ошибка сервера');
+  return data;
+}
+async function loadRemoteChats(){
+  if(!localStorage.getItem('cryptogram_auth_token') || !apiReady()) return;
+  try{ const data=await apiFetch('/api/chats'); for(const r of (data.chats||[])){ if(!contacts.some(c=>c.id===r.id)) contacts.push({id:r.id,name:r.name,username:r.username||'',about:r.about||'',type:r.type,online:true,hasPremium:false,remote:true,isOwner:r.isOwner}); if(!messages[r.id]) messages[r.id]=[]; } saveChats(); renderAll(); }catch(e){ console.warn('Remote chats:',e.message); }
+}
+async function syncChatMessages(chatId){
+  if(!apiReady() || !localStorage.getItem('cryptogram_auth_token')) return;
+  try{ const data=await apiFetch('/api/chats/'+encodeURIComponent(chatId)+'/messages'); messages[chatId]=(data.messages||[]).map(m=>({from:m.sender_id===cg.serverUserId?'out':'in',text:m.text,time:new Date(m.created_at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}),remoteId:m.id})); saveChats(); renderChat(); connectChatSocket(chatId); }catch(e){ console.warn('Remote messages:',e.message); }
+}
+function connectChatSocket(chatId){
+  if(!apiReady()) return; const token=localStorage.getItem('cryptogram_auth_token'); if(!token) return;
+  try{ if(cryptogramWs){cryptogramWs.close();} const base=CRYPTOGRAM_API_BASE.replace(/^http/,'ws').replace(/\/$/,''); cryptogramWs=new WebSocket(base+'/ws?token='+encodeURIComponent(token)+'&chat_id='+encodeURIComponent(chatId)); cryptogramWs.onmessage=(ev)=>{ try{const p=JSON.parse(ev.data); if(p.type==='message'){const m=p.message; if(!messages[chatId].some(x=>x.remoteId===m.id)){messages[chatId].push({from:m.sender_id===cg.serverUserId?'out':'in',text:m.text,time:new Date(m.created_at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}),remoteId:m.id}); saveChats(); renderAll();}}}catch(_){} }; }catch(e){console.warn(e);}
+}
+
+
+function hasCompletedRegistration(){
+  return localStorage.getItem('cryptogram_registered') === '1' || (typeof cg!=='undefined' && cg && cg.isCreator===true);
+}
+function showRegistration(){
+  const el=document.getElementById('registrationScreen');
+  if(el) el.style.display='flex';
+}
+function hideRegistration(){
+  const el=document.getElementById('registrationScreen');
+  if(el) el.style.display='none';
+}
+function regError(msg){document.getElementById('regError').textContent=msg||'';}
+function openRegistrationBot(){
+  window.location.href=CRYPTOGRAM_BOT_URL + (CRYPTOGRAM_BOT_URL.includes('?')?'&':'?') + 'start=register';
+}
+async function verifyRegistration(){
+  regError('');
+  const phone=document.getElementById('regPhone').value.trim();
+  const code=document.getElementById('regCode').value.trim();
+  const session=document.getElementById('regSession').value.trim();
+  if(!phone){regError('Введите номер, который выдал бот.');return;}
+  if(!/^\+\d[\d\s()-]{6,22}$/.test(phone)){regError('Проверьте формат номера телефона.');return;}
+  if(!/^\d{6}$/.test(code)){regError('Введите код из 6 цифр.');return;}
+  if(!session){regError('Введите код сессии из бота.');return;}
+  const finish=(data)=>{
+    if(data.token) localStorage.setItem('cryptogram_auth_token',data.token);
+    if(data.user){ cg.serverUserId=data.user.id; cg.username=data.user.username||cg.username; cg.name=data.user.name||cg.name; cg.about=data.user.about||''; cg.phone=data.user.phone||phone; cg.premium=!!data.user.premium; cg.isCreator=!!data.user.isCreator; } else { cg.phone=data.phone||phone; }
+    cg.stars=Number.isFinite(Number(data.stars))?Number(data.stars):500;
+    cg.isCreator = !!cg.isCreator;
+    cg.premium= cg.isCreator ? true : !!data.premium;
+    cg.username='cryptouser';
+    cg.name='Новый пользователь';
+    cg.about='';
+    cg.gifts=[];cg.nfts=[];
+    saveCG();
+    localStorage.setItem('cryptogram_registered','1');
+    localStorage.setItem('cryptogram_registration_session',session);
+    hideRegistration();
+    renderAll();
+  };
+  if(!CRYPTOGRAM_API_BASE || CRYPTOGRAM_API_BASE.includes('YOUR-CRYPTOGRAM-SERVER')){
+    regError('API Cryptogram ещё не подключён. Укажите адрес сервера регистрации в приложении.');
+    return;
+  }
+  try{
+    const res=await fetch(CRYPTOGRAM_API_BASE.replace(/\/$/,'')+'/api/register/verify',{
+      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone,code,session})
+    });
+    const data=await res.json();
+    if(!res.ok || !data.ok) throw new Error(data.error||'Код недействителен.');
+    finish(data);
+  }catch(e){regError(e.message||'Не удалось проверить код.');}
+}
+
+// ============================================================
+// DATA
+// ============================================================
+
+const COLORS = ['#0088cc', '#34a853', '#ea4335', '#fbbc04', '#9c27b0', '#00bcd4', '#ff6f00', '#e91e63', '#3f51b5'];
+
+function getColor(name) {
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) {
+    hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  return COLORS[Math.abs(hash) % COLORS.length];
+}
+
+// ==== СОЗДАТЕЛЬ ====
+const creator = {
+  id: 'creator',
+  name: 'Ваше имя',
+  phone: localStorage.getItem('cg_creator_phone') || '+888 888 88 88',
+  isCreator: true,
+  hasPremium: true
+};
+
+// ==== ПОЛЬЗОВАТЕЛИ ====
+let contacts = JSON.parse(localStorage.getItem('cryptogram_contacts_v2') || '[]');
+
+// ==== СООБЩЕНИЯ ====
+const messages = JSON.parse(localStorage.getItem('cryptogram_messages_v2') || '{}');
+
+let activeChat = contacts[0]?.id || null;
+let creatorName = localStorage.getItem('cg_creator_name') || 'Ваше имя';
+
+// ============================================================
+// HELPERS
+// ============================================================
+
+function getInitials(name) {
+  return name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+}
+
+function getLastMessage(chatId) {
+  const msgs = messages[chatId] || [];
+  return msgs.length ? msgs[msgs.length - 1] : null;
+}
+function saveChats(){ localStorage.setItem('cryptogram_contacts_v2', JSON.stringify(contacts)); localStorage.setItem('cryptogram_messages_v2', JSON.stringify(messages)); }
+
+function getUnreadCount(chatId) {
+  return (messages[chatId] || []).filter(m => m.from === 'in').length;
+}
+
+function getPremiumCount() {
+  return contacts.filter(c => c.hasPremium).length + (creator.hasPremium ? 1 : 0);
+}
+
+function getTotalUsers() {
+  return contacts.length + 1;
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+
+function renderChatList(filter = '') {
+  const list = document.getElementById('chat-list');
+  list.innerHTML = '';
+
+  const filtered = contacts.filter(c =>
+    c.name.toLowerCase().includes(filter.toLowerCase()) &&
+    !c.banned
+  );
+
+  filtered.forEach(c => {
+    const last = getLastMessage(c.id);
+    const unread = getUnreadCount(c.id);
+    const isActive = c.id === activeChat;
+    const color = getColor(c.name);
+
+    const item = document.createElement('div');
+    item.className = `chat-item${isActive ? ' active' : ''}`;
+    item.innerHTML = `
+      <div class="avatar" style="background: ${color};">
+        ${getInitials(c.name)}
+        ${c.online ? '<span class="online-dot"></span>' : ''}
+      </div>
+      <div class="chat-content">
+        <div class="chat-row">
+          <span class="chat-name" style="${c.nameColor||''}">${esc(c.name)} ${c.type==='group'?'👥':c.type==='channel'?'📢':''} ${c.id==='creator'?'':''}</span>
+          <span class="chat-time">${last ? last.time : ''}</span>
+        </div>
+        <div class="chat-row">
+          <span class="chat-last">${last ? last.text : 'Нет сообщений'}</span>
+          ${unread > 0 ? `<span class="badge-unread">${unread}</span>` : ''}
+          ${c.role === 'admin' ? '<span class="badge badge-admin">A</span>' : ''}
+          ${c.hasPremium ? '<span class="badge badge-premium">⭐</span>' : ''}
+        </div>
+      </div>
+    `;
+
+    item.addEventListener('click', () => {
+      activeChat = c.id;
+      renderAll();
+      if(c.remote) syncChatMessages(c.id);
+      if (window.innerWidth <= 768) {
+        document.getElementById('sidebar').classList.add('hide');
+      }
+    });
+
+    list.appendChild(item);
+  });
+}
+
+function renderChat() {
+  const c = contacts.find(x => x.id === activeChat);
+  if (!c) {
+    document.getElementById('headerName').textContent = 'Cryptogram';
+    document.getElementById('headerStatus').textContent = 'Выберите чат';
+    document.getElementById('messages').innerHTML = '<div style="margin:auto;color:var(--cg-text-muted);text-align:center;padding:30px">💬<br><br>Здесь появятся ваши чаты</div>';
+    return;
+  }
+
+  const avatar = document.getElementById('headerAvatar');
+  avatar.textContent = getInitials(c.name);
+  avatar.style.background = getColor(c.name);
+
+  document.getElementById('headerName').textContent = c.name;
+  const status = document.getElementById('headerStatus');
+  if (c.banned) {
+    status.textContent = 'заблокирован';
+    status.className = 'chat-status';
+  } else if (c.online) {
+    status.textContent = 'в сети';
+    status.className = 'chat-status online';
+  } else {
+    status.textContent = 'был(а) недавно';
+    status.className = 'chat-status';
+  }
+
+  const box = document.getElementById('messages');
+  box.innerHTML = '';
+
+  const msgs = messages[activeChat] || [];
+  msgs.forEach(m => {
+    const row = document.createElement('div');
+    row.className = `msg-row ${m.from}`;
+    row.innerHTML = `
+      <div class="bubble">${m.text}</div>
+      <div class="msg-time">${m.time || ''}</div>
+    `;
+    box.appendChild(row);
+  });
+
+  box.scrollTop = box.scrollHeight;
+}
+
+function renderMe() {
+  const avatar = document.getElementById('meAvatar');
+  avatar.innerHTML = cg.avatarData ? `<img src="${esc(cg.avatarData)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">` : 'C';
+  avatar.style.background = cg.avatarData ? 'transparent' : 'linear-gradient(135deg, #f59e0b, #ef4444)';
+  document.getElementById('meName').textContent = creatorName;
+  document.getElementById('meStatus').textContent = 'Онлайн';
+}
+
+function renderStats() {
+  document.getElementById('statChats').textContent = contacts.length;
+  document.getElementById('statUsers').textContent = getTotalUsers();
+  document.getElementById('statPremium').textContent = getPremiumCount();
+  document.getElementById('adminCreatorName').textContent = creatorName;
+  document.getElementById('adminMyPhone').textContent = creator.phone;
+}
+
+function renderAdminUsers() {
+  const list = document.getElementById('adminUserList');
+  list.innerHTML = '';
+
+  // Создатель
+  const creatorRow = document.createElement('div');
+  creatorRow.className = 'admin-user-row';
+  creatorRow.innerHTML = `
+    <div class="avatar avatar-sm" style="background: linear-gradient(135deg, #f59e0b, #ef4444);">C</div>
+    <div class="info">
+      <div class="name">${creatorName} <span class="badge badge-creator">СОЗДАТЕЛЬ</span> <span class="badge badge-premium">⭐</span></div>
+      <div class="sub">📱 ${creator.phone}</div>
+    </div>
+    <div class="actions">
+      <span style="font-size:10px;color:var(--cg-yellow);">👑</span>
+    </div>
+  `;
+  list.appendChild(creatorRow);
+
+  contacts.forEach(c => {
+    const row = document.createElement('div');
+    row.className = 'admin-user-row';
+    row.innerHTML = `
+      <div class="avatar avatar-sm" style="background: ${getColor(c.name)};">${getInitials(c.name)}</div>
+      <div class="info">
+        <div class="name">${c.name} ${c.banned ? '🚫' : ''} ${c.hasPremium ? '⭐' : ''} ${c.nftUsername ? `<span class="blue-username-badge">💎 @${esc(c.nftUsername)}</span>` : ''}</div>
+        <div class="sub">${c.role === 'admin' ? '👑 Админ' : '👤 Участник'} · 📱 ${c.phone}</div>
+      </div>
+      <div class="actions">
+        ${!c.hasPremium ? `<button class="mini-btn give-premium" data-id="${c.id}">⭐ Premium</button>` : '<span style="font-size:10px;color:var(--cg-purple);">⭐ есть</span>'}
+        <button class="mini-btn ${c.banned ? 'unban' : 'ban'}" data-id="${c.id}">
+          ${c.banned ? 'Разбан' : 'Бан'}
+        </button>
+      </div>
+    `;
+    list.appendChild(row);
+
+    // Premium кнопка
+    const premiumBtn = row.querySelector('.give-premium');
+    if (premiumBtn) {
+      premiumBtn.addEventListener('click', () => {
+        c.hasPremium = true;
+        renderAll();
+        alert(`⭐ Premium выдан пользователю ${c.name}`);
+      });
+    }
+
+    // Бан
+    const banBtn = row.querySelector('.mini-btn');
+    banBtn.addEventListener('click', () => {
+      c.banned = !c.banned;
+      renderAll();
+    });
+  });
+
+  populateSelects();
+  const ns=document.getElementById('nftGiftSelect');
+  if(ns){ns.innerHTML=demoGifts.map(g=>`<option value="${g.id}">${g.art} ${g.name} · ⭐${g.price}</option>`).join('');}
+}
+
+function populateSelects() {
+  const sel = document.getElementById('premiumUserSelect');
+  if (!sel) return;
+  sel.innerHTML = '';
+  contacts.filter(c => !c.banned).forEach(c => {
+    sel.innerHTML += `<option value="${c.id}">${c.name} ${c.hasPremium ? '⭐' : ''}</option>`;
+  });
+}
+
+function renderAll() {
+  const filter = document.getElementById('search').value;
+  renderChatList(filter);
+  renderChat();
+  renderMe();
+  renderStats();
+  renderAdminUsers();
+}
+
+
+// ============================================================
+// PROFILE / SETTINGS / GIFTS / MARKET
+// ============================================================
+const demoGifts = [
+  {id:'heart', name:'Сердце', art:'💝', price:15, rare:false, collectible:false},
+  {id:'bear', name:'Мишка', art:'🧸', price:15, rare:false, collectible:false},
+  {id:'rocket', name:'Ракета', art:'🚀', price:25, rare:true, collectible:false},
+  {id:'pokeball', name:'Покебол', art:'🔴', price:25, rare:false, collectible:false},
+  {id:'frog', name:'Лягушка', art:'🐸', price:50, rare:true, collectible:false},
+  {id:'champagne', name:'Подарок', art:'🍾', price:100, rare:false, collectible:false},
+  {id:'flamingo', name:'Розовый фламинго', art:'🦩', price:100, rare:true, collectible:false},
+  {id:'icecream', name:'Мороженое', art:'🍦', price:50, rare:false, collectible:false}
+];
+const USERNAME_RE = /^[a-zA-Z0-9_]{5,32}$/;
+const USERNAME_LETTERS_RE = /^[A-Za-z]{5,32}$/;
+const PHONE_PREFIXES = ['+7', '+1', '+377'];
+function randomPhone(){
+  const prefix=PHONE_PREFIXES[Math.floor(Math.random()*PHONE_PREFIXES.length)];
+  const digits=Array.from({length:10},()=>Math.floor(Math.random()*10)).join('');
+  return prefix+' '+digits.slice(0,3)+' '+digits.slice(3,6)+' '+digits.slice(6);
+}
+function normalizeUsername(value){return String(value||'').trim().replace(/^@/,'').toLowerCase();}
+function validUsername(value){return USERNAME_LETTERS_RE.test(normalizeUsername(value));}
+function validCreatorUsername(value){return /^[A-Za-z]{4,32}$/.test(normalizeUsername(value));}
+function validNftUsername(value){return /^[A-Za-z]{4,32}$/.test(normalizeUsername(value));}
+function isBlueUsernameOwner(username){const u=normalizeUsername(username);return !!u && (normalizeUsername(cg.nftUsername)===u || cg.nftUsernames.some(x=>normalizeUsername(x.username)===u));}
+function randomSerial(){return Math.floor(1+Math.random()*999999);}
+function collectibleFromGift(g){
+  const models=['The Grid','Swiss Watch','Heart Lock','Rocket','Lucky Frog']; const backdrops=['Copper','Onyx','Ocean','Emerald','Violet']; const patterns=['Bastet','Stars','Hearts','Waves','Pixel']; const rarities=['Common','Uncommon','Rare','Epic','Legendary']; const rarity=rarities[Math.floor(Math.random()*rarities.length)]; const valueMap={Common:25,Uncommon:40,Rare:75,Epic:150,Legendary:350}; return {...g, collectible:true, rare:true, serial:randomSerial(), model:models[Math.floor(Math.random()*models.length)], backdrop:backdrops[Math.floor(Math.random()*backdrops.length)], pattern:patterns[Math.floor(Math.random()*patterns.length)], rarity, upgradeLevel:1, marketPrice:0, value:valueMap[rarity]};
+}
+const CG_INSTALL_CREATOR_KEY = 'cryptogram_creator_claimed_v1';
+const CG_FIRST_INSTALL = localStorage.getItem(CG_INSTALL_CREATOR_KEY) !== '1';
+let cg = JSON.parse(localStorage.getItem('cryptogram_state') || 'null') || {
+  stars:500, premium:false, isCreator:CG_FIRST_INSTALL, gifts:[], nfts:[],
+  phone: CG_FIRST_INSTALL ? '+888 888 88 88' : '', username:CG_FIRST_INSTALL?'creator':'cryptouser', name:CG_FIRST_INSTALL?'Ваше имя':'Новый пользователь', about:'',
+  nicknameColor:'#ffffff', profileColor:'#7c5bc9', darkMode:true, avatarData:'', nftUsername:'', nftUsernames:[]
+};
+if(CG_FIRST_INSTALL){
+  cg.isCreator = true;
+  cg.premium = true;
+  cg.phone = cg.phone || '+888 888 88 88';
+  cg.username = 'creator';
+  localStorage.setItem(CG_INSTALL_CREATOR_KEY, '1');
+  localStorage.setItem('cryptogram_creator_claimed_at', new Date().toISOString());
+}
+if(!cg.isCreator) cg.isCreator=false;
+if(!Array.isArray(cg.nftUsernames)) cg.nftUsernames=[];
+if(typeof cg.nftUsername!=='string') cg.nftUsername='';
+if(typeof cg.avatarData!=='string') cg.avatarData='';
+if(!cg.phone && hasCompletedRegistration()) cg.phone=randomPhone();
+if(!cg.username || !validUsername(cg.username)) cg.username=cg.isCreator?'creator':'cryptouser';
+if(cg.gifts) cg.gifts=cg.gifts.map(g=>({...g, collectible:false})); if(cg.nfts) cg.nfts=cg.nfts.map(g=>({...g, collectible:true}));
+function saveCG(){localStorage.setItem('cryptogram_state',JSON.stringify(cg));}
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));}
+
+function openPage(page){
+  const pv=document.getElementById('pageView'); pv.classList.add('open');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+  if(page==='chats'){pv.classList.remove('open');document.getElementById('sidebar').classList.remove('hide');return;}
+  document.getElementById('sidebar').classList.add('hide');
+  if(page==='profile') renderProfile();
+  if(page==='settings') renderSettings();
+  if(page==='contacts') renderContactsPage();
+  if(page==='create') { closePage(); openCreateMenu(); }
+}
+function pageHeader(title){return `<div class="page-header"><button class="page-back" onclick="closePage()">‹</button><h1>${title}</h1></div>`;}
+function closePage(){document.getElementById('pageView').classList.remove('open');document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.page==='chats'));document.getElementById('sidebar').classList.remove('hide');}
+function renderProfile(){
+  const pv=document.getElementById('pageView');
+  const all=[...cg.gifts,...cg.nfts];
+  pv.innerHTML=pageHeader('Профиль')+`
+  <div class="profile-hero" style="background:linear-gradient(180deg,${esc(cg.profileColor||'#2b2632')},#19161d)">
+    <div class="profile-avatar" id="profileAvatar" onclick="document.getElementById('avatarFile').click()" style="background:${esc(cg.profileColor||'#6f5bd3')}">${cg.avatarData?`<img src="${esc(cg.avatarData)}" alt="Аватар">`:'👤'}</div>
+    <div class="profile-name" style="color:${esc(cg.nicknameColor||'#fff')}">${esc(cg.name)} ${cg.emojiStatus?`<span class="status-art">${esc(cg.emojiStatus.art||cg.emojiStatus.value||'✨')}</span>`:''}</div>
+    <div class="profile-handle ${isBlueUsernameOwner(cg.username)?'nft-username':''}">@${esc(cg.username)} ${isBlueUsernameOwner(cg.username)?'<span class="blue-username-badge">NFT</span>':''}</div>
+    ${cg.nftUsername?`<div class="status-pill">💎 NFT-юзернейм: @${esc(cg.nftUsername)}</div>`:''}
+    ${cg.emojiStatus?`<div class="status-pill"><span class="status-art">${esc(cg.emojiStatus.art||cg.emojiStatus.value||'✨')}</span> ${esc(cg.emojiStatus.name||'Статус')}</div>`:''}
+    ${cg.premium?'<div class="badge badge-premium" style="display:inline-block;margin-top:8px">⭐ Premium</div>':''}
+  </div>
+  <div class="profile-card">
+    <div class="profile-line"><span class="profile-label">Телефон</span><span class="profile-value">${esc(cg.phone)}</span></div>
+    <div class="profile-line"><span class="profile-label">Имя пользователя</span><span class="profile-value">@${esc(cg.username)}</span></div>
+    <div class="profile-line"><span class="profile-label">О себе</span><span class="profile-value">${esc(cg.about||'Не указано')}</span></div>
+    <div class="profile-line"><span class="profile-label">Premium</span><span class="profile-value">${cg.premium?'⭐ Активен':'Не активен'}</span></div>
+  </div>
+  <div class="balance-card"><div class="balance-number">⭐ ${cg.stars}</div><div class="muted">Звёзды Cryptogram</div><div class="balance-actions"><button class="pill-btn" onclick="renderGiftsPage()">🎁 Подарки / NFT</button><button class="pill-btn secondary" onclick="editProfile()">✏️ Изменить</button></div></div>
+  <div class="page-section"><div class="page-section-title">Подарки и NFT (${all.length})</div>
+    <div class="gift-grid">${all.map((g,i)=>`<div class="gift-card ${g.collectible?'collectible-card':''}" onclick="openGiftDetail(${i})"><span class="ribbon">${g.collectible?'NFT':(g.rare?'Редкий':'Подарок')}</span><div class="gift-art ${g.collectible?'nft-art':''}">${g.art||'💎'}</div><div class="gift-name">${esc(g.name)}${g.collectible?' #'+g.serial:''}</div>${g.collectible?`<div class="nft-traits">${esc(g.model||'Classic')} · ${esc(g.backdrop||'Default')}</div><div class="nft-value">≈ ⭐ ${g.value||g.marketPrice||g.price||25}</div>`:''}<span class="gift-price">${g.collectible?'⭐ '+(g.marketPrice||g.value||g.price||25):'⭐ '+(g.price||0)}</span></div>`).join('')||'<div class="market-note">Пока нет подарков.</div>'}</div>
+  </div>`;
+}
+function editProfile(){
+  const pv=document.getElementById('pageView');
+  pv.innerHTML=pageHeader('Редактировать профиль')+`<div class="profile-card">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px"><div class="avatar" style="width:72px;height:72px;background:${esc(cg.profileColor||'#6f5bd3')}">${cg.avatarData?`<img src="${esc(cg.avatarData)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:'👤'}</div><button class="pill-btn secondary" onclick="document.getElementById('avatarFile').click()">📷 Изменить аватар</button></div>
+    <label class="muted">Имя</label><input id="editName" class="form-input" value="${esc(cg.name)}">
+    <label class="muted">Username (минимум 5 латинских букв)</label><input id="editUsername" class="form-input" value="${esc(cg.username)}" maxlength="32">
+    ${cg.nftUsername?`<div class="blue-username-badge" style="margin:4px 0 10px">💎 Ваш NFT-юзернейм: @${esc(cg.nftUsername)}</div>`:''}
+    <label class="muted">О себе</label><input id="editAbout" class="form-input" value="${esc(cg.about||'')}">
+    ${cg.premium?`<label class="muted">⭐ Premium-эмодзи / NFT-статус</label><select id="statusSelect" class="form-input"><option value="">Без статуса</option><option value="✨" ${cg.emojiStatus?.value==='✨'?'selected':''}>✨ Премиум</option><option value="🌟" ${cg.emojiStatus?.value==='🌟'?'selected':''}>🌟 Звезда</option><option value="💎" ${cg.emojiStatus?.value==='💎'?'selected':''}>💎 Алмаз</option>${cg.nfts.map((g,i)=>`<option value="nft:${i}" ${cg.emojiStatus?.giftSerial===g.serial?'selected':''}>${g.art||'💎'} ${esc(g.name)} #${g.serial}</option>`).join('')}</select>`:''}
+    <label class="muted">Номер</label>${cg.isCreator?`<input id="editPhone" class="form-input" value="${esc(cg.phone)}">`:`<div class="locked-phone">🔒 ${esc(cg.phone)} <span>Номер изменить нельзя</span></div>`}
+    <button class="pill-btn" onclick="saveProfile()">Сохранить</button>
+  </div>${cg.premium?`<div class="profile-card"><div class="setting-title">🎨 Оформление Premium</div><label class="muted">Цвет никнейма</label><input id="nickColor" type="color" class="color-input" value="${esc(cg.nicknameColor||'#ffffff')}"><label class="muted">Цвет профиля</label><input id="profileColor" type="color" class="color-input" value="${esc(cg.profileColor||'#7c5bc9')}"><button class="pill-btn" onclick="savePremiumStyle()">Применить оформление</button></div>`:''}`;
+}
+function saveProfile(){
+  const u=normalizeUsername(document.getElementById('editUsername').value);
+  if(cg.isCreator ? !validCreatorUsername(u) : !validUsername(u)){alert(cg.isCreator?'Для создателя username должен быть от 4 до 32 латинских букв.':'Username должен содержать только латинские буквы и быть длиной от 5 до 32 символов.');return;}
+  if(cg.isCreator && !u){alert('Username не может быть пустым.');return;}
+  const duplicate=contacts.some(c=>normalizeUsername(c.username)===u && c.id!==creator.id);
+  if(duplicate){alert('Этот username уже занят.');return;}
+  cg.name=document.getElementById('editName').value.trim()||'Ваше имя';cg.username=u;cg.about=document.getElementById('editAbout').value.trim();
+  if(cg.isCreator){const phoneEl=document.getElementById('editPhone');if(phoneEl && phoneEl.value.trim()) cg.phone=phoneEl.value.trim();creator.phone=cg.phone;}
+  if(cg.premium){ const ss=document.getElementById('statusSelect'); if(ss){ const v=ss.value; if(!v) cg.emojiStatus=null; else if(v.startsWith('nft:')){ const g=cg.nfts[+v.slice(4)]; cg.emojiStatus=g?{type:'nft',giftSerial:g.serial,art:g.art,name:g.name}:null; } else cg.emojiStatus={type:'emoji',value:v,art:v,name:'Premium Emoji'}; } }
+  creatorName=cg.name;saveCG();renderProfile();renderAll();
+  if(apiReady() && localStorage.getItem('cryptogram_auth_token')){
+    apiFetch('/api/me',{method:'PUT',body:JSON.stringify({name:cg.name,username:cg.username,about:cg.about,avatar:cg.avatarData||'',phone:cg.phone||''})}).then(d=>{if(d.user){cg.serverUserId=d.user.id;cg.phone=d.user.phone;cg.username=d.user.username;cg.name=d.user.name;cg.about=d.user.about||'';saveCG();renderAll();}}).catch(e=>console.warn('Profile sync:',e.message));
+  }
+}
+function savePremiumStyle(){
+  if(!cg.premium){alert('Эта функция доступна только Premium.');return;}
+  cg.nicknameColor=document.getElementById('nickColor').value;cg.profileColor=document.getElementById('profileColor').value;saveCG();renderProfile();
+}
+function configureServer(){
+ const current=localStorage.getItem('cryptogram_api_base')||CRYPTOGRAM_API_BASE||'';
+ const url=prompt('Адрес Cryptogram API (например https://cryptogram-server.onrender.com)',current.includes('YOUR-CRYPTOGRAM-SERVER')?'':current);
+ if(url===null)return; const clean=url.trim().replace(/\/$/,''); if(!/^https?:\/\//i.test(clean)){alert('Адрес должен начинаться с http:// или https://');return;} localStorage.setItem('cryptogram_api_base',clean); alert('Сервер сохранён. Перезапустите приложение или откройте экран чатов.'); location.reload();
+}
+function renderSettings(){
+ const pv=document.getElementById('pageView');
+ pv.innerHTML=pageHeader('Настройки')+`
+ <div class="page-section"><div class="page-section-title">Аккаунты</div>
+  ${settingRow('👤','Аккаунт','Номер, имя пользователя, «О себе»','editProfile()')}
+  ${settingRow('💬','Настройки чатов','Обои, ночной режим, анимации','renderChatSettings()')}
+  ${settingRow('🔐','Конфиденциальность','Время захода, устройства, ключи доступа','renderPrivacySettings()')}
+  ${settingRow('🔔','Уведомления','Звуки, звонки, счётчик сообщений','renderSimpleSettings("Уведомления")')}
+  ${settingRow('💾','Данные и память','Настройки загрузки медиафайлов','renderSimpleSettings("Данные и память")')}
+  ${settingRow('📁','Папки с чатами','Сортировка чатов по папкам','renderSimpleSettings("Папки с чатами")')}
+  ${settingRow('💻','Устройства','Управление активными сеансами','renderSimpleSettings("Устройства")')}
+  ${settingRow('🔋','Энергосбережение','Экономия энергии при низком заряде','renderSimpleSettings("Энергосбережение")')}
+  ${settingRow('🌐','Язык','Русский','renderSimpleSettings("Язык")')}
+ </div>
+ <div class="page-section"><div class="page-section-title">Cryptogram</div>
+  ${settingRow('⭐','Premium',cg.premium?'Premium активен — покупка недоступна':'Premium выдаёт только создатель','renderPremiumSettings()')}
+  ${settingRow('⭐','Звёзды Cryptogram','Баланс: '+cg.stars,'renderStarsPage()')}
+  ${settingRow('🎁','Подарки','Покупка, открытие и улучшение подарков','renderGiftsPage()')}
+  ${cg.isCreator?settingRow('🖥️','Сервер Cryptogram',apiReady()?CRYPTOGRAM_API_BASE:'Сервер не подключён','configureServer()'):''}
+  ${cg.premium?settingRow('🎨','Оформление Premium','Цвет никнейма и профиля','editProfile()'):''}
+ </div>
+ <div class="page-section"><div class="page-section-title">Помощь</div>${settingRow('💬','Задать вопрос','Поддержка Cryptogram','renderSimpleSettings("Поддержка")')}${settingRow('❔','Вопросы о Cryptogram','Справка и информация','renderSimpleSettings("О Cryptogram")')}</div>`;
+}
+function settingRow(icon,title,sub,fn=''){return `<div class="setting-row" ${fn?`onclick="${fn}"`:''} style="${fn?'cursor:pointer':''}"><div class="setting-icon">${icon}</div><div class="setting-info"><div class="setting-title">${title}</div><div class="setting-sub">${sub}</div></div>${fn?'<span>›</span>':''}</div>`;}
+function renderSimpleSettings(title){document.getElementById('pageView').innerHTML=pageHeader(title)+`<div class="profile-card"><div class="setting-title">${esc(title)}</div><div class="setting-sub" style="margin:8px 0 14px">Настройка готова для подключения к серверному Cryptogram API.</div><button class="pill-btn" onclick="renderSettings()">← Назад в настройки</button></div>`;}
+function renderChatSettings(){renderSimpleSettings('Настройки чатов');}
+function renderPrivacySettings(){document.getElementById('pageView').innerHTML=pageHeader('Конфиденциальность')+`<div class="profile-card"><div class="setting-title">Номер телефона</div><div class="setting-sub">Номер назначается автоматически и не может быть изменён обычным пользователем.</div><div class="locked-phone">🔒 ${esc(cg.phone)}</div><button class="pill-btn" onclick="renderSettings()">Назад</button></div>`;}
+function renderPremiumSettings(){renderSimpleSettings('Premium');}
+function renderStarsPage(){
+ document.getElementById('pageView').innerHTML=pageHeader('Звёзды Cryptogram')+`<div class="balance-card"><div class="balance-number">⭐ ${cg.stars}</div><div class="muted">Баланс</div><div class="market-note">При регистрации начисляется 500 ⭐.</div></div><div class="page-section"><div class="setting-row" onclick="renderGiftStore()"><div class="setting-icon">🎁</div><div class="setting-info"><div class="setting-title">Купить подарок</div><div class="setting-sub">Обычные и редкие подарки</div></div><span>›</span></div></div>`;
+}
+function renderGiftsPage(){
+ const pv=document.getElementById('pageView');
+ pv.innerHTML=pageHeader('Подарки')+`<div class="balance-card"><div class="balance-number">⭐ ${cg.stars}</div><div class="muted">Баланс</div><div class="balance-actions"><button class="pill-btn" onclick="renderGiftStore()">🛍 Купить подарок</button><button class="pill-btn secondary" onclick="renderGiftSend()">🎁 Передать</button></div></div>
+ <div class="market-tabs"><button class="active">Мои</button><button onclick="renderGiftMarket()">Маркет NFT</button><button onclick="renderGiftStore()">Магазин</button></div>
+ <div class="page-section"><div class="page-section-title">Мои подарки / NFT</div><div class="gift-grid">${cg.gifts.concat(cg.nfts).map((g,i)=>`<div class="gift-card ${g.collectible?'collectible-card':''}" onclick="openGiftDetail(${i})"><span class="ribbon">${g.collectible?'NFT':(g.rare?'Редкий':'Подарок')}</span><div class="gift-art ${g.collectible?'nft-art':''}">${g.art||'💎'}</div><div class="gift-name">${esc(g.name)}${g.collectible?' #'+g.serial:''}</div>${g.collectible?`<div class="nft-traits">${esc(g.model||'Model')} · ${esc(g.pattern||'Pattern')}</div><div class="nft-value">≈ ⭐ ${g.value||g.marketPrice||g.price||25}</div>`:''}<span class="gift-price">⭐ ${g.collectible?(g.marketPrice||g.value||g.price||25):g.price}</span></div>`).join('')||'<div class="market-note">У вас пока нет подарков.</div>'}</div></div>
+ <div class="market-note">Обычный подарок — не NFT. Его можно улучшить до коллекционного за 25 ⭐, если он поддерживает улучшение.</div>`;
+}
+function renderGiftStore(){
+ const pv=document.getElementById('pageView');
+ pv.innerHTML=pageHeader('Купить подарок')+`<div class="balance-card"><div class="balance-number">⭐ ${cg.stars}</div><div class="muted">Баланс</div></div><div class="gift-grid">${demoGifts.map((g,i)=>`<div class="gift-card"><span class="ribbon">${g.rare?'Редкий':'Обычный'}</span><div class="gift-art">${g.art}</div><div class="gift-name">${esc(g.name)}</div><span class="gift-price">⭐ ${g.price}</span><button class="pill-btn" style="margin-top:8px" onclick="buyGift(${i})">Купить</button></div>`).join('')}</div>`;
+}
+function buyGift(i){const g=demoGifts[i];if(!g)return;if(cg.stars<g.price){alert('Недостаточно ⭐');return;}cg.stars-=g.price;cg.gifts.push({...g});saveCG();alert(`🎁 ${g.name} добавлен в профиль.`);renderGiftsPage();}
+function openGiftDetail(i){
+ const all=cg.gifts.concat(cg.nfts), g=all[i]; if(!g)return;
+ const pv=document.getElementById('pageView');
+ const isNft=!!g.collectible;
+ pv.innerHTML=pageHeader(isNft?`${esc(g.name)} #${g.serial}`:esc(g.name))+`<div class="nft-detail">
+   <div class="nft-hero"><div class="big-art">${g.art||'💎'}</div><div class="nft-title">${esc(g.name)}${isNft?' #'+g.serial:''}</div><div class="nft-sub">${isNft?'Коллекционный подарок':'Обычный подарок'}</div></div>
+   ${isNft?`<div class="trait-grid"><div class="trait"><b>Модель</b><span>${esc(g.model||'Classic')}</span></div><div class="trait"><b>Узор</b><span>${esc(g.pattern||'Stars')}</span></div><div class="trait"><b>Фон</b><span>${esc(g.backdrop||'Default')}</span></div><div class="trait"><b>Редкость</b><span>${esc(g.rarity||'Rare')}</span></div><div class="trait"><b>Экземпляр</b><span>#${g.serial}</span></div><div class="trait"><b>Ценность</b><span>≈ ⭐ ${g.value||g.marketPrice||25}</span></div></div>`:''}
+   <div class="nft-actions">
+    ${!isNft?`<button class="pill-btn wide" onclick="upgradeGiftByIndex(${i})">✨ Улучшить до NFT · 25 ⭐</button>`:`<button class="pill-btn" onclick="upgradeCollectibleByIndex(${i})">✨ Улучшить NFT · 25 ⭐</button><button class="pill-btn secondary" onclick="wearGiftByIndex(${i})">${cg.emojiStatus?.giftSerial===g.serial?'✦ Снять статус':'✦ Носить'}</button><button class="pill-btn secondary" onclick="sellGiftByIndex(${i})">🏷 Продать</button><button class="pill-btn secondary" onclick="transferGiftByIndex(${i})">↗ Передать</button>`}
+    <button class="pill-btn secondary wide" onclick="renderGiftsPage()">Закрыть</button>
+   </div></div>`;
+}
+function upgradeGiftByIndex(i){ const g=cg.gifts.concat(cg.nfts)[i]; if(g) upgradeGift(g); }
+function upgradeGift(g){
+ if(g.collectible){upgradeCollectible(g);return;}
+ if(cg.stars<25){alert('Для улучшения нужно 25 ⭐.');return;}
+ cg.stars-=25; const nft=collectibleFromGift(g); cg.gifts=cg.gifts.filter(x=>x!==g); cg.nfts.push(nft); saveCG(); alert(`✨ ${g.name} улучшен до коллекционного NFT #${nft.serial}`); renderGiftsPage();
+}
+function upgradeCollectibleByIndex(i){ const g=cg.gifts.concat(cg.nfts)[i]; if(g) upgradeCollectible(g); }
+function upgradeCollectible(g){
+ if(!g.collectible)return upgradeGift(g);
+ if(cg.stars<25){alert('Для улучшения NFT нужно 25 ⭐.');return;}
+ cg.stars-=25; g.upgradeLevel=(g.upgradeLevel||1)+1; const boosts=['Common','Uncommon','Rare','Epic','Legendary']; const idx=Math.min(boosts.length-1,boosts.indexOf(g.rarity||'Common')+1); g.rarity=boosts[idx]; g.value=Math.max(g.value||25, Math.round((g.value||25)*1.35)); g.marketPrice=0; saveCG(); alert(`✨ NFT улучшен до уровня ${g.upgradeLevel}. Редкость: ${g.rarity}`); renderGiftsPage();
+}
+function wearGiftByIndex(i){ const g=cg.gifts.concat(cg.nfts)[i]; if(!g||!g.collectible)return; if(!cg.premium){alert('Носить NFT как статус могут только Premium-пользователи.');return;} if(cg.emojiStatus?.giftSerial===g.serial){cg.emojiStatus=null;alert('Статус снят.');} else {cg.emojiStatus={type:'nft',giftSerial:g.serial,art:g.art,name:g.name};alert('✦ NFT установлен как эмодзи-статус.');} saveCG();renderProfile(); }
+function sellGiftByIndex(i){ const g=cg.gifts.concat(cg.nfts)[i]; if(!g||!g.collectible)return; const price=prompt('Цена продажи NFT в ⭐',String(g.marketPrice||g.value||25)); if(!price||+price<=0)return; g.marketPrice=+price;saveCG();alert(`🏷 NFT выставлен за ${g.marketPrice} ⭐`);renderGiftMarket(); }
+function transferGiftByIndex(i){ const g=cg.gifts.concat(cg.nfts)[i]; if(g)sendGiftObject(g); }
+function giftActions(i){openGiftDetail(i);}
+
+function sendGiftObject(g){
+ const to=prompt('Username получателя (минимум 5 латинских букв)','@username');if(!to)return;const u=normalizeUsername(to);if(!validUsername(u)){alert('Некорректный username.');return;}if(cg.stars<25){alert('Нужно 25 ⭐ комиссии.');return;}cg.stars-=25;cg.gifts=cg.gifts.filter(x=>x!==g);cg.nfts=cg.nfts.filter(x=>x!==g);saveCG();alert(`🎁 ${g.name} передан @${u}. Комиссия: 25 ⭐`);renderGiftsPage();
+}
+function renderGiftMarket(){
+ const pv=document.getElementById('pageView'); const listed=cg.nfts.filter(g=>g.marketPrice);
+ pv.innerHTML=pageHeader('Маркет NFT')+`<div class="market-note">Только коллекционные NFT можно продавать. В демо-версии маркет локальный.</div><div class="gift-grid">${listed.map((g,i)=>`<div class="gift-card"><span class="ribbon">NFT</span><div class="gift-art">${g.art||'💎'}</div><div class="gift-name">${esc(g.name)} #${g.serial}</div><span class="gift-price">⭐ ${g.marketPrice}</span><button class="pill-btn" style="margin-top:8px" onclick="buyListed(${i})">Купить</button></div>`).join('')||'<div class="market-note">Нет выставленных NFT.</div>'}</div>`;
+}
+function buyListed(i){const listed=cg.nfts.filter(g=>g.marketPrice),g=listed[i];if(!g)return;if(cg.stars<g.marketPrice){alert('Недостаточно звёзд.');return;}cg.stars-=g.marketPrice;g.marketPrice=0;saveCG();alert('NFT куплен в демо-маркете.');renderGiftMarket();}
+function renderGiftSend(){
+ const pv=document.getElementById('pageView');const all=cg.gifts.concat(cg.nfts);
+ pv.innerHTML=pageHeader('Передать подарок')+`<div class="profile-card"><div class="setting-title">Передача подарка / NFT</div><div class="setting-sub" style="margin:7px 0 12px">Комиссия Cryptogram — 25 ⭐.</div><input id="giftTo" class="form-input" placeholder="@username получателя"><select id="giftSelect" class="form-input">${all.map((g,i)=>`<option value="${i}">${esc(g.name)}${g.collectible?' #'+g.serial:''}</option>`).join('')}</select><button class="pill-btn" onclick="sendSelectedGift()">🎁 Передать за 25 ⭐</button></div>`;
+}
+function sendSelectedGift(){const to=normalizeUsername(document.getElementById('giftTo').value);if(!validUsername(to)){alert('Username должен быть от 5 латинских букв.');return;}if(cg.stars<25){alert('Нужно 25 ⭐');return;}const all=cg.gifts.concat(cg.nfts),g=all[+document.getElementById('giftSelect').value];if(!g)return;cg.stars-=25;cg.gifts=cg.gifts.filter(x=>x!==g);cg.nfts=cg.nfts.filter(x=>x!==g);saveCG();alert(`🎁 ${g.name} передан @${to}.`);renderGiftSend();}
+function openCreateMenu(){document.getElementById('createPopover').classList.toggle('open');}
+function closeCreateMenu(){document.getElementById('createPopover').classList.remove('open');}
+let createType='group';
+function openCreateForm(type){createType=type;closeCreateMenu();document.getElementById('createFormTitle').textContent=type==='group'?'Новая группа':'Новый канал';document.getElementById('createFormSub').textContent=type==='group'?'Добавьте название и создайте чат для общения.':'Создайте канал для публикаций и подписчиков.';document.getElementById('createTitle').value='';document.getElementById('createUsername').value='';document.getElementById('createAbout').value='';document.getElementById('createForm').classList.add('open');document.getElementById('createTitle').focus();}
+function closeCreateForm(){document.getElementById('createForm').classList.remove('open');}
+async function createCommunity(){
+ const title=document.getElementById('createTitle').value.trim(); if(!title){alert('Введите название.');return;}
+ if(apiReady() && localStorage.getItem('cryptogram_auth_token')){
+   try{ const username=normalizeUsername(document.getElementById('createUsername').value); const about=document.getElementById('createAbout').value.trim(); const data=await apiFetch('/api/chats',{method:'POST',body:JSON.stringify({type:createType,name:title,username,about})}); const r=data.chat; contacts.unshift({id:r.id,name:r.name,username:r.username||'',about:r.about||'',type:r.type,online:true,hasPremium:false,remote:true,isOwner:true}); messages[r.id]=[]; activeChat=r.id; saveChats(); closeCreateForm(); renderAll(); syncChatMessages(r.id); if(window.innerWidth<=768)document.getElementById('sidebar').classList.add('hide'); return; }catch(e){alert('Не удалось создать: '+e.message);return;}
+ }
+
+ let username=normalizeUsername(document.getElementById('createUsername').value); if(username && (cg.isCreator ? !validCreatorUsername(username) : !validUsername(username))){alert(cg.isCreator?'Username создателя может быть от 4 символов.':'Username должен быть от 5 символов.');return;}
+ if(username && contacts.some(c=>normalizeUsername(c.username||'')===username)){alert('Этот username уже занят.');return;}
+ const id=createType+'_'+Date.now(); const chat={id,name:title,username:username||'',about:document.getElementById('createAbout').value.trim(),type:createType,online:true,hasPremium:false,isOwner:true,members:createType==='group'?[cg.username]:[],createdAt:Date.now()}; contacts.unshift(chat); messages[id]=[]; activeChat=id; saveChats(); closeCreateForm(); renderAll(); if(window.innerWidth<=768)document.getElementById('sidebar').classList.add('hide');
+}
+function renderCreatePage(){openCreateMenu();}
+
+function renderContactsPage(){
+ document.getElementById('pageView').innerHTML=pageHeader('Контакты')+`<div class="profile-card"><div class="setting-title">Поиск пользователя</div><div class="setting-sub">Введите username без @. Минимум 5 латинских букв.</div><input id="userSearch" class="form-input" placeholder="@username"><button class="pill-btn" onclick="findUserByUsername()">🔎 Найти</button><div id="userSearchResult" style="margin-top:12px"></div></div>`;
+}
+async function findUserByUsername(){
+ const u=normalizeUsername(document.getElementById('userSearch').value); if(!(validUsername(u)||validNftUsername(u))){alert('Username должен содержать только латинские буквы и быть длиной от 4 до 32 символов.');return;}
+ let user=null; if(apiReady() && localStorage.getItem('cryptogram_auth_token')){ try{ const d=await apiFetch('/api/users/search?username='+encodeURIComponent(u)); if(d.user) user=d.user; }catch(e){console.warn(e);} }
+ if(!user){ if(u===normalizeUsername(cg.username)||u===normalizeUsername(cg.nftUsername))user={id:cg.serverUserId,name:cg.name,username:u,premium:cg.premium,nft:!!cg.nftUsername&&u===normalizeUsername(cg.nftUsername)}; else user=contacts.find(c=>normalizeUsername(c.username||'')===u||normalizeUsername(c.nftUsername||'')===u); }
+ document.getElementById('userSearchResult').innerHTML=user?`<div class="profile-card" style="margin:0"><div class="setting-title">${esc(user.name)}</div><div class="setting-sub ${user.nft?'nft-username':''}">@${esc(user.username)} · ${user.premium?'⭐ Premium':'Обычный аккаунт'} ${user.nft?'· 💎 NFT':''}</div>${user.id&&user.id!==cg.serverUserId&&apiReady()?`<button class="pill-btn" style="margin-top:10px" onclick="startRemoteDm('${esc(user.id)}')">💬 Написать</button>`:''}</div>`:`<div class="market-note">Пользователь @${esc(u)} не найден.</div>`;
+}
+async function startRemoteDm(userId){ try{ const d=await apiFetch('/api/dm',{method:'POST',body:JSON.stringify({user_id:userId})}); const r=d.chat; if(!contacts.some(c=>c.id===r.id)) contacts.unshift({id:r.id,name:r.name,username:r.username||'',type:'dm',online:true,hasPremium:false,remote:true}); messages[r.id]=messages[r.id]||[]; activeChat=r.id; saveChats(); renderAll(); syncChatMessages(r.id); closePage(); }catch(e){alert('Не удалось открыть чат: '+e.message);} }
+
+document.getElementById('avatarFile').addEventListener('change', e=>{
+  const file=e.target.files&&e.target.files[0]; if(!file)return;
+  if(file.size>5*1024*1024){alert('Аватар должен быть не больше 5 МБ.');e.target.value='';return;}
+  const reader=new FileReader();
+  reader.onload=()=>{cg.avatarData=String(reader.result||'');saveCG();renderAll();if(document.getElementById('pageView').classList.contains('open'))renderProfile();};
+  reader.readAsDataURL(file);
+  e.target.value='';
+});
+
+function renderNftUsernameRecipients(){
+ const sel=document.getElementById('nftUsernameRecipient'); if(!sel)return;
+ sel.innerHTML=`<option value="self">${esc(cg.name)} (@${esc(cg.username)})</option>`+contacts.filter(c=>c.type!=='group'&&c.type!=='channel').map(c=>`<option value="${esc(c.id)}">${esc(c.name)} (@${esc(c.username||'')})</option>`).join('');
+}
+function issueNftUsername(){
+ if(!cg.isCreator){alert('Только создатель может выдавать NFT-юзернеймы.');return;}
+ const input=document.getElementById('nftUsernameInput'); const u=normalizeUsername(input.value);
+ if(!validNftUsername(u)){alert('NFT-юзернейм должен содержать только латинские буквы и быть длиной от 4 до 32 символов.');return;}
+ const exists=contacts.some(c=>normalizeUsername(c.username||'')===u)||normalizeUsername(cg.username)===u||cg.nftUsernames.some(x=>normalizeUsername(x.username)===u);
+ if(exists){alert('Этот username уже занят.');return;}
+ const recipient=document.getElementById('nftUsernameRecipient').value;
+ if(recipient==='self'){cg.nftUsername=u;cg.nftUsernames.push({username:u,owner:'self',issuedAt:Date.now()});}
+ else {const user=contacts.find(c=>c.id===recipient);if(!user){alert('Получатель не найден.');return;}user.nftUsername=u;user.nftUsernames=user.nftUsernames||[];user.nftUsernames.push({username:u,issuedAt:Date.now()});}
+ saveCG();saveChats();renderAll();renderNftUsernameRecipients();input.value='';alert(`💎 NFT-юзернейм @${u} выдан.`);
+}
+
+document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>openPage(b.dataset.page)));
+saveCG();
+
+// ============================================================
+// EVENTS
+// ============================================================
+
+document.getElementById('search').addEventListener('input', e => {
+  renderChatList(e.target.value);
+});
+
+document.getElementById('sendBtn').addEventListener('click', sendMessage);
+document.getElementById('msgInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') sendMessage();
+});
+
+async function sendMessage() {
+  const input = document.getElementById('msgInput');
+  const text = input.value.trim();
+  if (!text) return;
+  if(apiReady() && localStorage.getItem('cryptogram_auth_token') && contacts.find(c=>c.id===activeChat)?.remote){
+    input.value='';
+    try{ await apiFetch('/api/chats/'+encodeURIComponent(activeChat)+'/messages',{method:'POST',body:JSON.stringify({text})}); await syncChatMessages(activeChat); return; }
+    catch(e){ alert('Не удалось отправить: '+e.message); input.value=text; return; }
+  }
+  if (!messages[activeChat]) messages[activeChat] = [];
+  messages[activeChat].push({from:'out',text,time:new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})});
+  input.value=''; saveChats(); renderAll();
+}
+
+document.getElementById('voiceBtn').addEventListener('click', () => {
+  if (!messages[activeChat]) messages[activeChat] = [];
+  const duration = Math.floor(5 + Math.random() * 20);
+  messages[activeChat].push({
+    from: 'out',
+    text: '🎤 Голосовое сообщение (0:' + String(duration).padStart(2, '0') + ')',
+    time: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+  });
+  saveChats();
+  renderAll();
+});
+
+document.getElementById('backBtn').addEventListener('click', () => {
+  document.getElementById('sidebar').classList.remove('hide');
+});
+
+// ===== CREATE GROUP / CHANNEL =====
+document.getElementById('createPlusBtn').addEventListener('click', (e)=>{e.stopPropagation();openCreateMenu();});
+document.querySelectorAll('.create-option').forEach(el=>el.addEventListener('click',()=>openCreateForm(el.dataset.create)));
+document.getElementById('createCancel').addEventListener('click',closeCreateForm);
+document.getElementById('createConfirm').addEventListener('click',createCommunity);
+document.getElementById('createForm').addEventListener('click',e=>{if(e.target.id==='createForm')closeCreateForm();});
+document.addEventListener('click',e=>{if(!e.target.closest('#createPopover')&&!e.target.closest('#createPlusBtn'))closeCreateMenu();});
+
+// ===== MENU =====
+const menuOverlay = document.getElementById('menu-overlay');
+const menuPanel = document.getElementById('menu-panel');
+
+document.getElementById('menuToggle').addEventListener('click', () => {
+  menuPanel.classList.toggle('open');
+  menuOverlay.classList.toggle('open');
+});
+
+menuOverlay.addEventListener('click', () => {
+  menuPanel.classList.remove('open');
+  menuOverlay.classList.remove('open');
+});
+
+document.getElementById('menuProfile').addEventListener('click', () => {
+  menuPanel.classList.remove('open'); menuOverlay.classList.remove('open'); openPage('profile');
+});
+
+document.getElementById('menuSettings').addEventListener('click', () => {
+  menuPanel.classList.remove('open'); menuOverlay.classList.remove('open'); openPage('settings');
+});
+document.getElementById('menuAdmin').addEventListener('click', () => {
+  menuPanel.classList.remove('open');
+  menuOverlay.classList.remove('open');
+  openAdmin();
+});
+
+// ===== ADMIN =====
+function openAdmin() {
+  document.getElementById('admin-panel').classList.add('open');
+  document.getElementById('admin-overlay').classList.add('open');
+  renderAll();
+}
+
+function closeAdmin() {
+  document.getElementById('admin-panel').classList.remove('open');
+  document.getElementById('admin-overlay').classList.remove('open');
+}
+
+document.getElementById('adminToggle').addEventListener('click', openAdmin);
+document.getElementById('adminClose').addEventListener('click', closeAdmin);
+document.getElementById('admin-overlay').addEventListener('click', closeAdmin);
+
+document.querySelectorAll('.admin-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.admin-panel-content').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('panel' + tab.dataset.tab.charAt(0).toUpperCase() + tab.dataset.tab.slice(1)).classList.add('active');
+  });
+});
+
+// ===== PREMIUM =====
+document.getElementById('givePremiumBtn').addEventListener('click', () => {
+  const sel = document.getElementById('premiumUserSelect');
+  const user = contacts.find(c => c.id === sel.value);
+  if (!user) { alert('❌ Пользователь не найден'); return; }
+  if (user.hasPremium) { alert('❌ У пользователя уже есть Premium'); return; }
+  user.hasPremium = true;
+  renderAll();
+  alert(`⭐ Premium выдан пользователю ${user.name}`);
+});
+
+document.getElementById('removePremiumBtn').addEventListener('click', () => {
+  const sel = document.getElementById('premiumUserSelect');
+  const user = contacts.find(c => c.id === sel.value);
+  if (!user) { alert('❌ Пользователь не найден'); return; }
+  if (!user.hasPremium) { alert('❌ У пользователя нет Premium'); return; }
+  user.hasPremium = false;
+  renderAll();
+  alert(`❌ Premium забран у пользователя ${user.name}`);
+});
+
+// ===== NFT / CREATOR WALLET =====
+document.getElementById('giveNftBtn').addEventListener('click', () => {
+  const id=document.getElementById('nftGiftSelect').value, base=demoGifts.find(g=>g.id===id);
+  if(!base)return;
+  const gift={...base, serial:Math.floor(1+Math.random()*999)};
+  cg.nfts.push(gift); saveCG(); renderAll(); alert(`🎁 NFT "${gift.name}" выдан. Экземпляр #${gift.serial}`);
+});
+document.getElementById('giveNftUsernameBtn').addEventListener('click', issueNftUsername);
+renderNftUsernameRecipients();
+
+document.getElementById('giveStarsBtn').addEventListener('click', () => {
+  cg.stars+=500; saveCG(); renderAll(); alert('⭐ Начислено 500 звёзд.');
+});
+
+// ===== BROADCAST =====
+document.getElementById('broadcastSend').addEventListener('click', () => {
+  const text = document.getElementById('broadcastText').value.trim();
+  if (!text) { alert('❌ Введите текст рассылки'); return; }
+
+  Object.keys(messages).forEach(id => {
+    messages[id].push({
+      from: 'sys',
+      text: '📢 Cryptogram Team: ' + text,
+      time: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+    });
+  });
+
+  document.getElementById('broadcastText').value = '';
+  renderAll();
+  alert('✅ Рассылка отправлена всем чатам!');
+});
+
+// ===== REFRESH =====
+document.getElementById('adminRefresh').addEventListener('click', renderAll);
+const adminToggle = document.getElementById('adminToggle');
+if(adminToggle && !cg.isCreator){ adminToggle.style.display='none'; }
+
+// ===== INIT =====
+document.getElementById('openRegBot').addEventListener('click', openRegistrationBot);
+document.getElementById('completeRegistration').addEventListener('click', verifyRegistration);
+document.getElementById('regBack').addEventListener('click', ()=>regError('Регистрация обязательна для нового аккаунта.'));
+document.getElementById('regCode').addEventListener('input', e=>e.target.value=e.target.value.replace(/\D/g,'').slice(0,6));
+
+if(hasCompletedRegistration()){
+  hideRegistration();
+  renderAll();
+  if(localStorage.getItem('cryptogram_auth_token')) loadRemoteChats();
+}else{
+  showRegistration();
+}
+
+if (window.innerWidth <= 768) {
+  document.getElementById('sidebar').classList.remove('hide');
+}
+
+window.addEventListener('resize', () => {
+  if (window.innerWidth > 768) {
+    document.getElementById('sidebar').classList.remove('hide');
+  }
+});
+
+console.log('👑 Создатель Cryptogram');
+console.log('Cryptogram creator controls enabled');
+console.log('⭐ Premium выдан создателю');
+console.log('❌ Premium НЕЛЬЗЯ КУПИТЬ — только выдаёт создатель');
+</script>
+</body>
+</html>
